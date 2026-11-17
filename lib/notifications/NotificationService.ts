@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { firebaseMessaging } from "@/lib/firebase/admin";
+import { getFirebaseMessaging } from "@/lib/firebase/admin";
 
 export type PushNotificationResult = {
   userCount: number;
@@ -35,7 +35,7 @@ static async notifyUser(
     );
 
     const response =
-      await firebaseMessaging.sendEachForMulticast({
+      await getFirebaseMessaging().sendEachForMulticast({
         tokens: registrationTokens,
         notification: {
           title,
