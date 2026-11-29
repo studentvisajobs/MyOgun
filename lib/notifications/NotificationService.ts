@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { firebaseMessaging } from "@/lib/firebase/admin";
+import { getFirebaseMessaging } from "@/lib/firebase/admin";
 
 export type PushNotificationResult = {
   userCount: number;
@@ -10,11 +10,12 @@ export type PushNotificationResult = {
 };
 
 export class NotificationService {
-  static async notifyUser(
-    userId: string,
-    title: string,
-    message: string
-  ) {
+static async notifyUser(
+  userId: string,
+  title: string,
+  message: string,
+  clickAction = "/guardian"
+) {
     const tokens = await prisma.pushToken.findMany({
       where: { userId },
     });
@@ -34,15 +35,15 @@ export class NotificationService {
     );
 
     const response =
-      await firebaseMessaging.sendEachForMulticast({
+      await getFirebaseMessaging().sendEachForMulticast({
         tokens: registrationTokens,
         notification: {
           title,
           body: message,
         },
-        data: {
-          clickAction: "/guardian",
-        },
+      data: {
+        clickAction,
+      },
       });
 
     const invalidTokens: string[] = [];
