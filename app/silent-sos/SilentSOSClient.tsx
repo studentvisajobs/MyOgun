@@ -778,7 +778,7 @@ export default function SilentSOSClient({
             onPointerCancel={cancelHold}
             onPointerLeave={cancelHold}
             onContextMenu={(event) => event.preventDefault()}
-            className={`flex h-36 w-36 touch-none select-none items-center justify-center rounded-full border-4 border-white/30 text-3xl font-black text-white shadow-xl ${
+            className={`flex h-24 w-24 touch-none select-none items-center justify-center rounded-full border-4 border-white/30 text-3xl font-black text-white shadow-xl ${
               active
                 ? "bg-red-900"
                 : "bg-red-600 active:scale-95"
