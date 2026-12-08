@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { ArrowLeft } from "lucide-react";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -77,8 +78,9 @@ export default function LoginPage() {
   return (
     <main className="min-h-screen bg-black px-6 py-10 text-white">
       <div className="mx-auto max-w-md">
-        <a href="/" className="font-bold text-emerald-400">
-          â† Home
+        <a href="/" className="inline-flex items-center gap-2 font-bold text-emerald-400">
+          <ArrowLeft size={20} aria-hidden="true" />
+          Home
         </a>
 
         <section className="mt-8 rounded-3xl border border-white/10 bg-white/[0.04] p-6">
