@@ -56,7 +56,7 @@ function getCardStyle(level: DangerLevel) {
 }
 
 function getDangerTitle(level: DangerLevel) {
-  if (level === "safe") return "YOU'RE SAFE";
+  if (level === "safe") return "NO REPORTED DANGER";
   if (level === "caution") return "CAUTION NEARBY";
   if (level === "danger") return "NEARBY DANGER";
   return "DANGER VERY CLOSE";
@@ -143,9 +143,10 @@ if (!alreadyAlerted) {
           },
           body: JSON.stringify({
             incidentId: incident.id,
+            latitude: lat,
+            longitude: lng,
             level,
-            distance:
-              incident.distance,
+            distance: incident.distance,
           }),
         }
       );

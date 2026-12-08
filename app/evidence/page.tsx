@@ -1,8 +1,23 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
+import { getCurrentUser } from "@/lib/auth";
+import { redirect } from "next/navigation";
+
+export const dynamic = "force-dynamic";
 
 export default async function EvidencePage() {
+  const user = await getCurrentUser();
+
+  if (!user) redirect("/login");
+
   const evidence = await prisma.emergencyEvidence.findMany({
+    where: {
+      session: {
+        is: {
+          userId: user.id,
+        },
+      },
+    },
     orderBy: {
       createdAt: "desc",
     },

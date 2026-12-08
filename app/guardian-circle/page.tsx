@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import MobilePage from "@/app/components/layout/MobilePage";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
