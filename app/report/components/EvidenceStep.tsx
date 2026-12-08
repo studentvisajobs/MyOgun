@@ -17,49 +17,21 @@ export default function EvidenceStep({
   onNext,
   onBack,
 }: Props) {
-  async function uploadFile(file: File) {
-    const formData = new FormData();
-    formData.append("file", file);
-
-    const res = await fetch("/api/evidence/upload", {
-      method: "POST",
-      body: formData,
-    });
-
-    const data = await res.json();
-
-    if (!res.ok) {
-      alert(data.error || "Upload failed.");
-      return;
-    }
-
-    setEvidenceFiles([...evidenceFiles, data]);
-  }
-
   return (
     <section className="mt-8">
       <h1 className="text-4xl font-black">Add Evidence</h1>
       <p className="mt-3 text-white/60">
-        Add photo, video, audio, or any file that supports this report.
+        Provide additional information that supports this report.
       </p>
 
-      <label className="mt-6 block rounded-[2rem] border border-emerald-500/20 bg-emerald-500/10 p-6">
-        <p className="text-4xl">📷</p>
-        <h2 className="mt-4 text-2xl font-black">Upload Evidence</h2>
+      <div className="mt-6 rounded-[2rem] border border-yellow-500/20 bg-yellow-500/10 p-6">
+        <h2 className="text-xl font-black text-yellow-300">
+          Media uploads temporarily unavailable
+        </h2>
         <p className="mt-2 text-sm text-white/60">
-          Photo, video, audio, or file.
+          You can still submit your incident report with additional notes.
         </p>
-
-        <input
-          type="file"
-          accept="image/*,video/*,audio/*"
-          className="mt-4 block w-full text-sm text-white/60"
-          onChange={(e) => {
-            const file = e.target.files?.[0];
-            if (file) uploadFile(file);
-          }}
-        />
-      </label>
+      </div>
 
       {evidenceFiles.length > 0 && (
         <div className="mt-5 space-y-3">
@@ -92,7 +64,7 @@ export default function EvidenceStep({
         </button>
 
         <button
-          onClick={onNext}
+          onClick={() => { setEvidenceFiles([]); onNext(); }}
           className="rounded-full bg-emerald-500 py-4 font-black text-black"
         >
           Continue

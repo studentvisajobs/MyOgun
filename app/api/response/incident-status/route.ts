@@ -1,8 +1,25 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { getCurrentUser } from "@/lib/auth";
 
 export async function POST(req: Request) {
   try {
+    const user = await getCurrentUser();
+
+    if (!user) {
+      return NextResponse.json(
+        { error: "You must be logged in." },
+        { status: 401 }
+      );
+    }
+
+    if (user.role !== "ADMIN" && user.role !== "POLICE") {
+      return NextResponse.json(
+        { error: "You do not have permission to change incident status." },
+        { status: 403 }
+      );
+    }
+
     const body = await req.json();
 
     const incidentId = String(body.incidentId || "");

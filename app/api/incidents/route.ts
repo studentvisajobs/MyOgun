@@ -59,12 +59,7 @@ export async function POST(request: Request) {
     const currentUser = await getCurrentUser();
 
     const incident = await IncidentService.create({
-      userId:
-        (typeof body.userId === "string"
-          ? body.userId
-          : null) ||
-        currentUser?.id ||
-        null,
+      userId: currentUser?.id ?? null,
 
       title:
         typeof body.title === "string"

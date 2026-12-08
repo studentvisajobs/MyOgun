@@ -184,7 +184,6 @@ export class IncidentService {
       include: {
         evidence: true,
         confirmations: true,
-        user: true,
       },
     });
 
@@ -212,7 +211,6 @@ export class IncidentService {
       include: {
         evidence: true,
         confirmations: true,
-        user: true,
       },
       orderBy: {
         createdAt: "desc",
@@ -231,7 +229,6 @@ export class IncidentService {
       include: {
         evidence: true,
         confirmations: true,
-        user: true,
       },
       orderBy: {
         createdAt: "desc",
@@ -261,7 +258,6 @@ export class IncidentService {
             createdAt: "desc",
           },
         },
-        user: true,
       },
     });
   }
@@ -502,7 +498,6 @@ export class IncidentService {
           include: {
             evidence: true,
             confirmations: true,
-            user: true,
           },
         }),
 
@@ -622,7 +617,6 @@ export class IncidentService {
             createdAt: "desc",
           },
         },
-        user: true,
       },
     });
   }

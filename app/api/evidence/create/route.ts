@@ -24,9 +24,33 @@ export async function POST(req: Request) {
       );
     }
 
+    const sessionId = body.sessionId;
+
+    if (typeof sessionId !== "string" || !sessionId.trim()) {
+      return NextResponse.json(
+        { error: "A valid guardian session is required." },
+        { status: 400 }
+      );
+    }
+
+    const session = await prisma.guardianSession.findFirst({
+      where: {
+        id: sessionId,
+        userId: user.id,
+      },
+      select: { id: true },
+    });
+
+    if (!session) {
+      return NextResponse.json(
+        { error: "Guardian session not found." },
+        { status: 404 }
+      );
+    }
+
     const evidence = await prisma.emergencyEvidence.create({
       data: {
-        sessionId: body.sessionId || null,
+        sessionId: session.id,
         type: type as "PHOTO" | "VIDEO" | "AUDIO" | "LOCATION" | "NOTE",
         fileUrl: body.fileUrl || null,
         publicId: body.publicId || null,

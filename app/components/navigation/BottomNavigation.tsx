@@ -30,7 +30,7 @@ export default function BottomNavigation() {
       aria-label="Main navigation"
       className="fixed bottom-4 left-0 right-0 z-50 flex justify-center px-4"
     >
-      <div className="flex w-full max-w-md items-center justify-around rounded-[28px] border border-white/10 bg-[#090909]/95 px-2 py-3 shadow-2xl backdrop-blur-xl">
+      <div className="flex w-full max-w-md items-center justify-around rounded-[28px] border border-white/10 bg-[#090909]/95 px-2 py-2 shadow-2xl backdrop-blur-xl">
         {items.map((item) => {
           const active = isActive(item.href);
           const Icon = item.icon;
@@ -40,14 +40,14 @@ export default function BottomNavigation() {
               key={item.href}
               href={item.href}
               aria-current={active ? "page" : undefined}
-              className={`flex min-w-0 flex-1 flex-col items-center gap-1.5 transition active:scale-95 ${
+              className={`flex min-w-0 flex-1 flex-col items-center gap-1 transition active:scale-95 ${
                 item.primary || active
                   ? "text-emerald-400"
                   : "text-white/50 hover:text-white"
               }`}
             >
               <span
-                className={`flex h-12 w-12 items-center justify-center rounded-2xl ${
+                className={`flex h-11 w-11 items-center justify-center rounded-2xl ${
                   item.primary
                     ? "bg-emerald-950 text-emerald-400"
                     : active
@@ -55,7 +55,7 @@ export default function BottomNavigation() {
                       : "bg-white/10"
                 }`}
               >
-                <Icon size={23} strokeWidth={2} />
+                <Icon size={21} strokeWidth={2} />
               </span>
 
               <span className="text-[11px] font-semibold">

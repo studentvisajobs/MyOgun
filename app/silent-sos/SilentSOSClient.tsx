@@ -162,11 +162,11 @@ export default function SilentSOSClient({
         setSessionId(id);
         setGuardianSessionId(guardianId ?? null);
 
-          if (id) {
+          if (guardianId) {
             try {
               await evidenceRef.current?.createEvidence(
                 {
-                  sessionId: id,
+                  sessionId: guardianId,
                   mode: "SOS",
                   type: "LOCATION",
 
