@@ -95,3 +95,24 @@ export async function POST(req: Request) {
     );
   }
 }
+
+export async function GET() {
+  const user = await getCurrentUser();
+
+  if (!user) {
+    return NextResponse.json(
+      { authenticated: false },
+      {
+        status: 401,
+        headers: { "Cache-Control": "no-store" },
+      }
+    );
+  }
+
+  return NextResponse.json(
+    { authenticated: true },
+    {
+      headers: { "Cache-Control": "no-store" },
+    }
+  );
+}

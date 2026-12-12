@@ -462,8 +462,7 @@ const hasActiveSilentSOS =
       guardianUserId,
       title,
       message,
-      clickAction,
-    );
+      clickAction, true);
 
       if (result.successCount > 0) {
         await this.markSent(notificationId, attemptNumber);

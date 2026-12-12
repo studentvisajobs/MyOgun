@@ -205,7 +205,8 @@ it("sends Silent SOS alerts when Guardian Mode is disabled", async () => {
     "MyOgun Silent SOS",
     "Silent emergency alert.",
     "/guardian/respond/silent-sos-test-1",
-  );
+      true
+    );
 
   expect(updateMany).toHaveBeenCalledWith({
     where: {

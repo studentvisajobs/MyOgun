@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <shortcut
+        android:shortcutId="myogun_emergency_sos"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/emergency_shortcut_short"
+        android:shortcutLongLabel="@string/emergency_shortcut_long">
+
+        <intent
+            android:action="com.myogun.app.OPEN_OFFLINE_SOS"
+            android:targetPackage="com.myogun.app"
+            android:targetClass="com.myogun.app.MainActivity" />
+
+    </shortcut>
+
+</shortcuts>

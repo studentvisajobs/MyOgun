@@ -46,3 +46,16 @@ next-env.d.ts
 
 # Local development backups
 *.bak
+
+# MyOgun local configuration and signing protection
+/capacitor.config.backup.ts
+/android/app/google-services.json
+*.jks
+*.keystore
+*.p12
+*.pfx
+*service-account*.json
+*firebase-adminsdk*.json
+/android/keystore.properties
+/android/key.properties
+/android/.idea/

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="emergency_shortcut_short">Emergency SOS</string>
+    <string name="emergency_shortcut_long">Open Emergency SOS</string>
+</resources>

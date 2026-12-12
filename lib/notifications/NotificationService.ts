@@ -14,7 +14,8 @@ static async notifyUser(
   userId: string,
   title: string,
   message: string,
-  clickAction = "/guardian"
+  clickAction = "/guardian",
+  isEmergency = false
 ) {
     const tokens = await prisma.pushToken.findMany({
       where: { userId },
@@ -42,8 +43,23 @@ static async notifyUser(
           body: message,
         },
       data: {
-        clickAction,
-      },
+          clickAction,
+          emergency: isEmergency ? "true" : "false",
+        },
+        ...(isEmergency
+          ? {
+              android: {
+                priority: "high" as const,
+                notification: {
+                  channelId: "myogun_emergency_v2",
+                  sound: "myogun_emergency",
+                  priority: "max" as const,
+                  visibility: "secret" as const,
+                  defaultVibrateTimings: true,
+                },
+              },
+            }
+          : {}),
       });
 
     const invalidTokens: string[] = [];
