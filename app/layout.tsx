@@ -1,3 +1,4 @@
+import NativeGuardianProvider from "@/app/components/NativeGuardianProvider";
 import type { Metadata } from "next";
 import "./globals.css";
 import "leaflet/dist/leaflet.css";
@@ -18,7 +19,7 @@ export default function RootLayout({
   return (
     <html lang="en" className="h-full antialiased">
       <body>
-        <PushNotificationProvider />
+        <PushNotificationProvider /><NativeGuardianProvider />
         <PresenceHeartbeat />
         {children}
       </body>
