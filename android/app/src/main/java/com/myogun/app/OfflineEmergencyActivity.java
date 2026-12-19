@@ -1082,7 +1082,7 @@ public class OfflineEmergencyActivity extends Activity {
         back.setAllCaps(false);
         back.setTextColor(Color.WHITE);
         back.setBackground(background("#244C36", 12));
-        back.setOnClickListener(view -> finish());
+        back.setOnClickListener(view -> returnToMyOgun());
 
         root.addView(
             back,
@@ -1098,5 +1098,44 @@ public class OfflineEmergencyActivity extends Activity {
         ));
 
         setContentView(scroll);
+    }
+
+    private void returnToMyOgun() {
+
+        if (!MainActivity.hasInternetConnection(this)) {
+
+            new AlertDialog.Builder(this)
+                .setTitle("You are offline")
+                .setMessage(
+                    "Internet access is currently unavailable. " +
+                    "You can continue using emergency SOS, GPS " +
+                    "and your saved guardians."
+                )
+                .setPositiveButton("Stay in emergency mode", null)
+                .show();
+
+            return;
+        }
+
+        android.content.Intent intent =
+            new android.content.Intent(
+                this,
+                MainActivity.class
+            );
+
+        intent.setAction("com.myogun.app.RETURN_ONLINE");
+
+        intent.addFlags(
+            android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP |
+            android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP
+        );
+
+        startActivity(intent);
+        finish();
+    }
+
+    @Override
+    public void onBackPressed() {
+        returnToMyOgun();
     }
 }
