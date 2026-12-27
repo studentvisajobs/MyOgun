@@ -55,6 +55,12 @@
   "overrides": {
     "@prisma/config": {
       "effect": "3.22.6"
+    },
+    "@capacitor/cli": {
+      "tar": "8.2.2"
+    },
+    "prisma": {
+      "mysql2": "3.27.0"
     }
   }
 }
