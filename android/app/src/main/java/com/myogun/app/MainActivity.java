@@ -27,6 +27,62 @@ public class MainActivity extends BridgeActivity {
     private boolean reloadRequired = false;
     private boolean emergencyRequested = false;
 
+    private final MyOgunServerMonitor serverMonitor =
+        new MyOgunServerMonitor(() -> {
+            if (!foreground ||
+                    openingOffline ||
+                    isFinishing() ||
+                    isDestroyed()) {
+                return;
+            }
+
+            onMyOgunPageFailure();
+        });
+
+    private static final long PAGE_LOAD_TIMEOUT_MS = 20000L;
+
+    private boolean pageLoading = false;
+
+    private final Runnable pageLoadTimeout = new Runnable() {
+        @Override
+        public void run() {
+            if (!foreground ||
+                    openingOffline ||
+                    !pageLoading ||
+                    isFinishing() ||
+                    isDestroyed()) {
+                return;
+            }
+
+            cancelPageWatchdog();
+            onMyOgunPageFailure();
+        }
+    };
+
+    void startPageWatchdog() {
+        if (openingOffline ||
+                isFinishing() ||
+                isDestroyed()) {
+            return;
+        }
+
+        boolean alreadyLoading = pageLoading;
+        pageLoading = true;
+
+        if (foreground && !alreadyLoading) {
+            networkHandler.removeCallbacks(pageLoadTimeout);
+            networkHandler.postDelayed(
+                pageLoadTimeout,
+                PAGE_LOAD_TIMEOUT_MS
+            );
+        }
+    }
+
+    void cancelPageWatchdog() {
+        pageLoading = false;
+        networkHandler.removeCallbacks(pageLoadTimeout);
+    }
+
     public static boolean hasInternetConnection(Context context) {
         try {
             ConnectivityManager manager =
@@ -71,8 +127,17 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
+        pageLoading = true;
         registerPlugin(OfflineGuardianPlugin.class);
         super.onCreate(savedInstanceState);
+
+        if (getBridge() != null) {
+            getBridge().setWebViewClient(
+                new MyOgunWebViewClient(
+                    getBridge(), this
+                )
+            );
+        }
         processIntent(getIntent());
     }
 
@@ -87,6 +152,7 @@ public class MainActivity extends BridgeActivity {
         }
 
         if (ACTION_RETURN_ONLINE.equals(action)) {
+            emergencyRequested = false;
             reloadRequired = true;
             intent.setAction(Intent.ACTION_MAIN);
         }
@@ -97,7 +163,17 @@ public class MainActivity extends BridgeActivity {
         super.onResume();
 
         foreground = true;
+        serverMonitor.start();
         openingOffline = false;
+
+        networkHandler.removeCallbacks(pageLoadTimeout);
+
+        if (pageLoading) {
+            networkHandler.postDelayed(
+                pageLoadTimeout,
+                PAGE_LOAD_TIMEOUT_MS
+            );
+        }
 
         networkHandler.removeCallbacks(networkCheck);
         networkHandler.post(networkCheck);
@@ -107,6 +183,8 @@ public class MainActivity extends BridgeActivity {
     public void onPause() {
         foreground = false;
         networkHandler.removeCallbacks(networkCheck);
+        networkHandler.removeCallbacks(pageLoadTimeout);
+        serverMonitor.stop();
         super.onPause();
     }
 
@@ -114,6 +192,8 @@ public class MainActivity extends BridgeActivity {
     public void onDestroy() {
         foreground = false;
         networkHandler.removeCallbacks(networkCheck);
+        cancelPageWatchdog();
+        serverMonitor.destroy();
         super.onDestroy();
     }
 
@@ -146,6 +226,8 @@ public class MainActivity extends BridgeActivity {
                 getBridge().getWebView() != null) {
 
             reloadRequired = false;
+            cancelPageWatchdog();
+            startPageWatchdog();
 
             getBridge().getWebView().loadUrl(
                 "https://www.myogun.com"
@@ -153,10 +235,26 @@ public class MainActivity extends BridgeActivity {
         }
     }
 
+    void onMyOgunPageFailure() {
+        cancelPageWatchdog();
+        if (isFinishing() || isDestroyed()) return;
+        if (openingOffline) return;
+
+        emergencyRequested = true;
+        reloadRequired = true;
+
+        if (foreground) {
+            networkHandler.removeCallbacks(networkCheck);
+            networkHandler.post(networkCheck);
+        }
+    }
+
     private void openOfflineEmergency() {
         if (openingOffline) return;
 
         openingOffline = true;
+        serverMonitor.stop();
+        cancelPageWatchdog();
 
         Intent intent = new Intent(
             this,

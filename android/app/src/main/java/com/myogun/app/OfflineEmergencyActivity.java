@@ -31,6 +31,70 @@ public class OfflineEmergencyActivity extends Activity {
 
     private boolean screenActive = false;
 
+    private Button returnButton;
+
+    private final android.os.Handler recoveryHandler =
+        new android.os.Handler(
+            android.os.Looper.getMainLooper()
+        );
+
+    private final java.util.concurrent.ExecutorService
+        recoveryExecutor =
+            java.util.concurrent.Executors
+                .newSingleThreadExecutor();
+
+    private boolean recoveryInFlight = false;
+    private okhttp3.Call activeRecoveryCall;
+    private boolean recoveryPending = false;
+
+    private int recoveryGeneration = 0;
+
+    private Runnable recoveryDeadline;
+
+    private void cancelRecovery() {
+
+        if (activeRecoveryCall != null) {
+            activeRecoveryCall.cancel();
+        }
+
+        recoveryGeneration++;
+        recoveryPending = false;
+
+        if (recoveryDeadline != null) {
+            recoveryHandler.removeCallbacks(
+                recoveryDeadline
+            );
+            recoveryDeadline = null;
+        }
+
+        if (returnButton != null) {
+            returnButton.setEnabled(true);
+            returnButton.setText("Return to MyOgun");
+        }
+    }
+
+    private void showRecoveryUnavailable(String message) {
+
+        if (!screenActive ||
+                isFinishing() ||
+                isDestroyed()) {
+            return;
+        }
+
+        new AlertDialog.Builder(this)
+            .setTitle("Online service unavailable")
+            .setMessage(
+                message +
+                "\n\nYou can continue using emergency SOS, " +
+                "GPS and your saved guardians."
+            )
+            .setPositiveButton(
+                "Stay in emergency mode", null
+            )
+            .show();
+    }
+
+
     private void acquireEmergencyLocation() {
 
         if (!screenActive || gpsStatus == null) {
@@ -189,6 +253,7 @@ public class OfflineEmergencyActivity extends Activity {
 
         emergencyLocation = null;
 
+        cancelRecovery();
         super.onPause();
     }
 
@@ -203,6 +268,8 @@ public class OfflineEmergencyActivity extends Activity {
             locationService.cancel();
         }
 
+        cancelRecovery();
+        recoveryExecutor.shutdownNow();
         super.onDestroy();
     }
 
@@ -244,6 +311,7 @@ public class OfflineEmergencyActivity extends Activity {
     }
 
     private void activateOfflineSOS() {
+        cancelRecovery();
 
         if (!OfflineSmsService.supportsSms(this)) {
 
@@ -1077,7 +1145,8 @@ public class OfflineEmergencyActivity extends Activity {
 
         addSpace(root, 24);
 
-        Button back = new Button(this);
+        returnButton = new Button(this);
+        Button back = returnButton;
         back.setText("Return to MyOgun");
         back.setAllCaps(false);
         back.setTextColor(Color.WHITE);
@@ -1102,20 +1171,107 @@ public class OfflineEmergencyActivity extends Activity {
 
     private void returnToMyOgun() {
 
+        if (!screenActive ||
+                isFinishing() ||
+                isDestroyed() ||
+                recoveryPending) {
+            return;
+        }
+
         if (!MainActivity.hasInternetConnection(this)) {
 
-            new AlertDialog.Builder(this)
-                .setTitle("You are offline")
-                .setMessage(
-                    "Internet access is currently unavailable. " +
-                    "You can continue using emergency SOS, GPS " +
-                    "and your saved guardians."
-                )
-                .setPositiveButton("Stay in emergency mode", null)
-                .show();
+            showRecoveryUnavailable(
+                "Internet access is currently unavailable."
+            );
 
             return;
         }
+
+        if (recoveryInFlight) {
+
+            showRecoveryUnavailable(
+                "A previous server check is still completing. " +
+                "Please try again shortly."
+            );
+
+            return;
+        }
+
+        recoveryPending = true;
+        recoveryInFlight = true;
+
+        final int generation = ++recoveryGeneration;
+
+        final okhttp3.Call call =
+            MyOgunServerHealth.createCall();
+
+        activeRecoveryCall = call;
+
+        if (returnButton != null) {
+            returnButton.setEnabled(false);
+            returnButton.setText("Checking MyOgun...");
+        }
+
+        recoveryDeadline = () -> {
+
+            if (generation != recoveryGeneration ||
+                    !recoveryPending) {
+                return;
+            }
+
+            cancelRecovery();
+
+            showRecoveryUnavailable(
+                "MyOgun did not respond in time."
+            );
+        };
+
+        recoveryHandler.postDelayed(
+            recoveryDeadline,
+            15000L
+        );
+
+        recoveryExecutor.execute(() -> {
+
+            MyOgunServerHealth.Result result =
+                MyOgunServerHealth.check(call);
+
+            recoveryHandler.post(() -> {
+
+                if (activeRecoveryCall != call) {
+                    return;
+                }
+
+                activeRecoveryCall = null;
+                recoveryInFlight = false;
+
+                if (generation != recoveryGeneration ||
+                        !recoveryPending ||
+                        !screenActive ||
+                        isFinishing() ||
+                        isDestroyed()) {
+                    return;
+                }
+
+                cancelRecovery();
+
+                if (result !=
+                        MyOgunServerHealth.Result.HEALTHY ||
+                        !MainActivity.hasInternetConnection(this)) {
+
+                    showRecoveryUnavailable(
+                        "MyOgun online services are not ready."
+                    );
+
+                    return;
+                }
+
+                openOnlineMyOgun();
+            });
+        });
+    }
+
+    private void openOnlineMyOgun() {
 
         android.content.Intent intent =
             new android.content.Intent(
@@ -1135,6 +1291,7 @@ public class OfflineEmergencyActivity extends Activity {
     }
 
     @Override
+
     public void onBackPressed() {
         returnToMyOgun();
     }
