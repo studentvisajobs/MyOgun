@@ -37,6 +37,8 @@ jobs:
           swift --version
 
       - name: Install dependencies
+        env:
+          DATABASE_URL: postgresql://test:test@127.0.0.1:1/test
         run: npm ci
 
       - name: Prepare Capacitor web directory
