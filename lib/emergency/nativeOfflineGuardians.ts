@@ -38,7 +38,7 @@ const OfflineGuardian =
 export function supportsNativeOfflineGuardians(): boolean {
   return (
     Capacitor.isNativePlatform() &&
-    Capacitor.getPlatform() === "android" &&
+    (["android", "ios"].includes(Capacitor.getPlatform())) &&
     Capacitor.isPluginAvailable("OfflineGuardian")
   );
 }

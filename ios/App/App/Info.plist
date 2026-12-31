@@ -22,7 +22,9 @@
 	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
-	<key>LSRequiresIPhoneOS</key>
+	        <key>NSLocationWhenInUseUsageDescription</key>
+        <string>MyOgun uses your location to help you share your position with trusted guardians during safety emergencies, including when internet access is unavailable.</string>
+        <key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
